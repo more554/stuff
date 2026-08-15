@@ -1,0 +1,41 @@
+#codigo para hid,macro keyboard con circuit pythom
+#raspberry pi pico
+
+
+import time 
+import board 
+import digitalio
+import usb_hid
+from adafruit_hid.keyboard import Keyboard
+from adafruit_hid.keycode import Keycode  # Ahora sí funcionará con la lib completa
+
+# Inicializamos el teclado nativo en CircuitPython 10
+keyboard = Keyboard(usb_hid.devices)  
+
+# Configuración de los pines para la Pico 2
+pin_numbers = [board.GP2, board.GP3, board.GP4, board.GP5]
+buttons = [] 
+
+for pin in pin_numbers: 
+    btn = digitalio.DigitalInOut(pin)   
+    btn.direction = digitalio.Direction.INPUT
+    btn.pull = digitalio.Pull.UP
+    buttons.append(btn)
+
+# Mapeo de teclas estándar
+key_mapping = [Keycode.LEFT_ARROW, Keycode.DOWN_ARROW, Keycode.UP_ARROW, Keycode.RIGHT_ARROW]
+last_states = [True, True, True, True]
+
+print("¡Teclado HID Arcade Activo en Pico 2 con CircuitPython 10!")
+
+while True:  
+    for i in range(4):
+        current_state = buttons[i].value
+        if current_state != last_states[i]:
+            if current_state == False:  # Botón arcade pulsado (va a GND)
+                print("button pres")
+                keyboard.press(key_mapping[i])  
+            else:                       # Botón suelto
+                keyboard.release(key_mapping[i]) 
+            last_states[i] = current_state
+    time.sleep(0.005)
